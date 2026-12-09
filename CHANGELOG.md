@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Upgrade to Flutter 3.50.2, Dart 3.14.2, and Code Assets 2.2.
+- Refresh plugin and example dependencies, including the published file picker.
+
 - Merge HTTP metadata reading and native build fixes from master.
 - Build native assets from source until binaries matching the HTTP bridge are published.
 

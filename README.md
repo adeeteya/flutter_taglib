@@ -463,9 +463,8 @@ MSOB7YY fork. Native binaries and source archives are mirrored, unchanged, in
 The release includes source licenses and `SHA256SUMS`. Build-time downloads use
 this repository, including the modified TagLib 2.3.1-c2 sources and utfcpp 4.0.9.
 
-The plugin supports built-in Kotlin with Flutter 3.47+ and AGP 9+. Legacy Kotlin
-hosts remain supported with Flutter 3.44+ / Dart 3.12+. The example enables
-built-in Kotlin.
+The plugin and example require Flutter 3.50.2 and Dart 3.14.2 or later.
+The Android example uses built-in Kotlin with AGP 9.
 
 ### Native assets after merging HTTP support
 
