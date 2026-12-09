@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_taglib/flutter_taglib.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:logging/logging.dart';
@@ -180,8 +181,7 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
         _fileDirectoryPath = null;
         _pickedAudioFile = null;
         _tagLibFile = null;
-        _errorMessage =
-            'Failed to open file. The audio format may not be supported by TagLib.';
+        _errorMessage = 'Failed to open file. The audio format may not be supported by TagLib.';
         _hasDirectoryWriteAccess = true;
         _authorizedDirectory = null;
         _isCheckingDirectoryAccess = false;
@@ -278,10 +278,10 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
 
       final result = await FilePicker.pickFiles(type: FileType.audio);
 
-      if (result != null) {
-        final file = result.files.single;
-        final path = (Platform.isAndroid && file.identifier != null)
-            ? file.identifier!
+      if (result.isNotEmpty) {
+        final file = result.single;
+        final path = (Platform.isAndroid && file.uri.scheme == 'content')
+            ? file.uri.toString()
             : file.path;
         if (path != null) {
           await _loadFile(path, name: file.name);
@@ -425,8 +425,8 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
     try {
       final result = await FilePicker.pickFiles(type: FileType.image);
 
-      if (result != null && result.files.single.path != null) {
-        final path = result.files.single.path!;
+      if (result.isNotEmpty && result.single.path != null) {
+        final path = result.single.path!;
         final bytes = await File(path).readAsBytes();
 
         String mimeType = 'image/jpeg';
@@ -444,9 +444,8 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error picking image: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Error picking image: $e')));
     }
   }
 
@@ -668,8 +667,12 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
       try {
         if (Platform.isAndroid && useSafScan) {
           dirPath = await TagLibFile.pickSafDirectory();
-        } else {
+        } else if (Platform.isAndroid) {
+          // The direct filesystem benchmark requires a local path.
+          // ignore: deprecated_member_use
           dirPath = await FilePicker.getDirectoryPath();
+        } else {
+          dirPath = (await FilePicker.pickDirectory())?.toFilePath();
         }
       } catch (e) {
         debugPrint('Directory pick error: $e');
@@ -861,12 +864,8 @@ class _MetadataEditorScreenState extends State<MetadataEditorScreen> {
                 artist: item.artist.trim().isEmpty
                     ? 'Unknown Artist'
                     : item.artist,
-                album: item.album.trim().isEmpty
-                    ? 'Unknown Album'
-                    : item.album,
-                genre: item.genre.trim().isEmpty
-                    ? 'Unknown Genre'
-                    : item.genre,
+                album: item.album.trim().isEmpty ? 'Unknown Album' : item.album,
+                genre: item.genre.trim().isEmpty ? 'Unknown Genre' : item.genre,
                 year: item.year,
                 track: item.track,
                 duration: item.duration,
